@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Crypto Prices</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; background: #111; color: #eee; }
+    .card { display: inline-block; margin-top: 100px; padding: 30px; border-radius: 10px; background: #222; box-shadow: 0 0 10px rgba(0,0,0,0.5);}
+    h1 { color: #0f0; }
+  </style>
+</head>
+<body>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+    const ws = new WebSocket("ws://127.0.0.1:8000/ws");
+
+    ws.onmessage = (event) => {
+        console.log("Message:", event.data);
+        const data = JSON.parse(event.data);
+        const symbol = data.symbol;
+        const divId = symbol.toLowerCase();
+
+        let card = document.getElementById(divId);
+        if (!card) {
+        card = document.createElement("div");
+        card.id = divId;
+        card.className = "card";
+        document.body.appendChild(card);
+        }
+
+        card.innerHTML = `
+        <h2>${symbol}</h2>
+        <h1>$${parseFloat(data.last_price).toFixed(2)}</h1>
+        <p>24h Change: ${data.change_percent}%</p>
+        `;
+    };
+    });
+  </script>
+
+
+</body>
+</html>
